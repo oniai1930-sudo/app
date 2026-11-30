@@ -116,8 +116,8 @@ def init_db():
             db.execute("ALTER TABLE users ADD COLUMN phone TEXT NOT NULL DEFAULT ''")
         now = utc_now()
         db.execute("INSERT OR IGNORE INTO cabinet_control (id,mode,special_until,changed_at) VALUES (1,'auto',NULL,?)", (now,))
-        room_names = {1: "ห้อง 1", 2: "ห้อง 2", 3: "ห้อง 3",
-                      4: "ห้อง 4", 5: "ห้อง 5", 6: "ห้อง 6"}
+        room_names = {1: "ห้อง 213", 2: "ห้อง 214", 3: "ห้อง 215",
+                      4: "ห้อง 216", 5: "ห้อง 222", 6: "ห้อง 223"}
         for key_id in range(1, KEY_COUNT + 1):
             db.execute(
                 """INSERT OR IGNORE INTO keys
@@ -330,13 +330,79 @@ def web_add_user():
 @app.patch("/web/users/<int:user_id>")
 @web_admin
 def web_update_user(user_id):
-    data=request.get_json(silent=True) or {}
-    if set(data)!={"active"} or type(data["active"]) is not bool:
-        return jsonify(error="อนุญาตเฉพาะ active แบบ boolean"),400
-    with connect_db() as db:
-        cur=db.execute("UPDATE users SET active=? WHERE id=?",(int(data["active"]),user_id))
-        if not cur.rowcount:return jsonify(error="ไม่พบผู้ใช้"),404
+    """Edit name / student id / phone and/or the active flag (any subset)."""
+    data = request.get_json(silent=True) or {}
+    allowed = {"full_name", "student_id", "phone", "active"}
+    if not data or set(data) - allowed:
+        return jsonify(error="แก้ไขได้เฉพาะ ชื่อ รหัสนักศึกษา เบอร์โทร และสถานะบัญชี"), 400
+
+    # Column names below are fixed literals (never taken from the request).
+    fields, values = [], []
+    if "full_name" in data:
+        name = data["full_name"]
+        name = name.strip() if isinstance(name, str) else ""
+        if not name or len(name) > 150:
+            return jsonify(error="กรอกชื่อ-นามสกุลให้ถูกต้อง (ไม่เกิน 150 ตัวอักษร)"), 400
+        fields.append("full_name=?"); values.append(name)
+    if "student_id" in data:
+        student = data["student_id"]
+        student = student.strip() if isinstance(student, str) else ""
+        if not student or len(student) > 50:
+            return jsonify(error="กรอกรหัสนักศึกษาให้ถูกต้อง (ไม่เกิน 50 ตัวอักษร)"), 400
+        fields.append("student_id=?"); values.append(student)
+    if "phone" in data:
+        phone = data["phone"]
+        phone = phone.strip() if isinstance(phone, str) else ""
+        if not (len(phone) == 10 and phone.isascii() and phone.isdigit()):
+            return jsonify(error="เบอร์โทรศัพท์ไม่ถูกต้อง"), 400
+        fields.append("phone=?"); values.append(phone)
+    if "active" in data:
+        if type(data["active"]) is not bool:
+            return jsonify(error="active ต้องเป็น true หรือ false"), 400
+        fields.append("active=?"); values.append(int(data["active"]))
+
+    values.append(user_id)
+    try:
+        with connect_db() as db:
+            cur = db.execute(f"UPDATE users SET {', '.join(fields)} WHERE id=?", values)
+            if not cur.rowcount:
+                return jsonify(error="ไม่พบผู้ใช้"), 404
+    except sqlite3.IntegrityError:
+        return jsonify(error="รหัสนักศึกษาซ้ำกับผู้ใช้อื่น"), 409
     return jsonify(ok=True)
+
+
+@app.delete("/web/users/<int:user_id>")
+@web_admin
+def web_delete_user(user_id):
+    """Delete a user. Refused while the user holds a key or is mid-enrollment.
+
+    History rows are kept (their user_id becomes NULL via ON DELETE SET NULL).
+    The fingerprint template itself stays inside the AS608 sensor.
+    """
+    db = connect_db()
+    try:
+        db.execute("BEGIN IMMEDIATE")
+        user = db.execute("SELECT id,fingerprint_id FROM users WHERE id=?", (user_id,)).fetchone()
+        if user is None:
+            db.rollback()
+            return jsonify(error="ไม่พบผู้ใช้"), 404
+        if db.execute("SELECT 1 FROM keys WHERE borrower_id=? AND status='borrowed' LIMIT 1", (user_id,)).fetchone():
+            db.rollback()
+            return jsonify(error="ผู้ใช้ยังยืมกุญแจอยู่ กรุณาคืนกุญแจก่อนลบ"), 409
+        if db.execute("SELECT 1 FROM enrollment_jobs WHERE user_id=? AND status='in_progress' LIMIT 1", (user_id,)).fetchone():
+            db.rollback()
+            return jsonify(error="กำลังลงทะเบียนลายนิ้วมืออยู่ กรุณารอให้เสร็จก่อนลบ"), 409
+        db.execute("DELETE FROM users WHERE id=?", (user_id,))
+        db.commit()
+        return jsonify(ok=True, fingerprint_id=user["fingerprint_id"])
+    except sqlite3.Error:
+        db.rollback()
+        app.logger.exception("Delete user failed")
+        return jsonify(error="ลบผู้ใช้ไม่สำเร็จ"), 500
+    finally:
+        db.close()
+
 
 @app.post("/web/enrollments")
 @web_admin
