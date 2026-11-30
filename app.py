@@ -301,7 +301,7 @@ def web_data():
     with connect_db() as db:
         control = control_state(db)
         users = db.execute("SELECT id,full_name,student_id,phone,fingerprint_id,active FROM users ORDER BY id DESC").fetchall()
-        keys = db.execute("SELECT k.key_id,k.key_name,k.status,u.full_name borrower_name FROM keys k LEFT JOIN users u ON u.id=k.borrower_id ORDER BY k.key_id").fetchall()
+        keys = db.execute("SELECT k.key_id,k.key_name,k.status,u.full_name borrower_name,u.phone borrower_phone FROM keys k LEFT JOIN users u ON u.id=k.borrower_id ORDER BY k.key_id").fetchall()
         logs = db.execute("SELECT t.id,t.key_id,k.key_name,u.full_name,t.action,t.created_at, CASE WHEN t.fingerprint_id=0 THEN 'web-admin' ELSE 'esp32' END source FROM transactions t LEFT JOIN keys k ON k.key_id=t.key_id LEFT JOIN users u ON u.id=t.user_id ORDER BY t.id DESC LIMIT 200").fetchall()
         audit = db.execute("SELECT mode,actor,changed_at FROM control_audit ORDER BY id DESC LIMIT 30").fetchall()
         jobs = db.execute("""SELECT j.id,j.user_id,j.status,j.fingerprint_id,j.message,j.created_at,j.updated_at
