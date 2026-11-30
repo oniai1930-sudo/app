@@ -116,8 +116,10 @@ def init_db():
             db.execute("ALTER TABLE users ADD COLUMN phone TEXT NOT NULL DEFAULT ''")
         now = utc_now()
         db.execute("INSERT OR IGNORE INTO cabinet_control (id,mode,special_until,changed_at) VALUES (1,'auto',NULL,?)", (now,))
-        room_names = {1: "ห้อง 213", 2: "ห้อง 214", 3: "ห้อง 215",
-                      4: "ห้อง 216", 5: "ห้อง 222", 6: "ห้อง 223"}
+        room_names = {i: f"ห้อง {i}" for i in range(1, KEY_COUNT + 1)}
+        # Names used by earlier versions; renamed automatically on an existing database.
+        old_room_names = {1: "ห้อง 213", 2: "ห้อง 214", 3: "ห้อง 215",
+                          4: "ห้อง 216", 5: "ห้อง 222", 6: "ห้อง 223"}
         for key_id in range(1, KEY_COUNT + 1):
             db.execute(
                 """INSERT OR IGNORE INTO keys
@@ -129,6 +131,10 @@ def init_db():
             db.execute(
                 "UPDATE keys SET key_name=?, updated_at=? WHERE key_id=? AND key_name=?",
                 (room_names[key_id], now, key_id, f"กุญแจช่อง {key_id}"),
+            )
+            db.execute(
+                "UPDATE keys SET key_name=?, updated_at=? WHERE key_id=? AND key_name=?",
+                (room_names[key_id], now, key_id, old_room_names[key_id]),
             )
 
 
