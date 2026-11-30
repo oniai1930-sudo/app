@@ -1,9 +1,39 @@
 <!doctype html>
-<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>สถานะตู้กุญแจ | Smart Fingerprint Key Cabinet</title>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>สถานะตู้กุญแจ | Smart Fingerprint Key Cabinet</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--page:#edf0f6;--panel:#fff;--text:#172235;--muted:#728099;--border:#e8ebf0;--good:#d9f8e5;--goodtext:#086d38;--bad:#fff0d9;--badtext:#a45600;--surface:#f1f4fa}
-html[data-theme=dark]{color-scheme:dark;--page:#10151e;--panel:#202a39;--text:#eef3fb;--muted:#a9b7cd;--border:#354254;--good:#1e4e37;--goodtext:#a4f5c4;--bad:#604326;--badtext:#ffdaa1;--surface:#182230}
-*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--text);font:14px Tahoma,'Segoe UI',sans-serif}.wrap{max-width:800px;margin:28px auto;padding:0 16px 28px}.shell{background:var(--surface);border-radius:17px;padding:12px}.head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 8px 15px}.headtitle{display:flex;align-items:center;gap:12px}.emblem{display:grid;place-items:center;background:var(--panel);width:34px;height:34px;border-radius:50%;font-size:18px}.title{font-weight:700;font-size:17px}.muted{font-size:11px;color:var(--muted);margin-top:4px}.theme{border:1px solid var(--border);background:var(--panel);color:var(--text);padding:8px 13px;border-radius:25px;cursor:pointer;font:inherit}.summary{background:var(--panel);border-radius:12px;padding:15px 13px;margin-bottom:12px;font-weight:600}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.key{background:var(--panel);border-radius:12px;padding:13px 10px;min-height:76px}.small{font-size:11px;color:var(--muted)}.keyname{font-weight:600;margin:5px 0}.pill{display:inline-block;border-radius:20px;background:var(--good);color:var(--goodtext);padding:3px 9px;font-size:12px}.pill.busy{background:var(--bad);color:var(--badtext)}.panel{background:var(--panel);border-radius:12px;margin-top:12px;padding:16px 13px}.panel h2{font-size:17px;margin:0 0 7px}.scroll{max-height:220px;overflow:auto;margin-top:14px;scrollbar-width:thin}.history{border-collapse:collapse;width:100%;min-width:440px}.history th{text-align:left;position:sticky;top:0;background:var(--panel);font-size:13px;padding:8px 5px;border-bottom:1px solid var(--border)}.history td{padding:10px 5px;border-bottom:1px solid var(--border)}.history tr:last-child td{border-bottom:0}.error{color:#d43c3c}.foot{text-align:center;color:var(--muted);font-size:10px;padding:15px 0 1px}@media(max-width:580px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{margin:10px auto;padding:0 10px 20px}}
+:root{--bg:#eceff2;--panel:#fff;--ink:#17212b;--muted:#667383;--line:#dde3e9;--soft:#f4f6f8;--brand-t:#dff1f2;--ok:#157a55;--ok-t:#e0f3ea;--out:#a84b08;--out-t:#fdebd6}
+html[data-theme=dark]{--bg:#0e151c;--panel:#17212b;--ink:#e8eef4;--muted:#93a2b2;--line:#26333f;--soft:#1c2834;--brand-t:#12383c;--ok:#4ac596;--ok-t:#123428;--out:#f0a05a;--out-t:#3b2812}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 'IBM Plex Sans Thai','Noto Sans Thai',Tahoma,sans-serif}
+:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding:28px 16px 32px}
+.shell{background:none;padding:0}
+.head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 0 20px}
+.headtitle{display:flex;align-items:center;gap:14px}
+.emblem{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:var(--brand-t);font-size:22px}
+.title{font-weight:600;font-size:22px;letter-spacing:-.01em}
+.muted{font-size:13px;color:var(--muted);margin-top:2px}
+.theme{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 14px;border-radius:999px;cursor:pointer;font:inherit;font-size:13px}
+.summary{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:16px;font-weight:600;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.key{position:relative;background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--ok);border-radius:14px;padding:16px 16px 16px 18px}
+.key::after{content:"";position:absolute;top:13px;right:13px;width:10px;height:10px;border-radius:50%;border:2px solid var(--line);background:var(--bg)}
+.key:has(.pill.busy){border-left-color:var(--out)}
+.small{font-size:12px;color:var(--muted)}
+.keyname{font-weight:600;font-size:18px;margin:2px 0 10px}
+.pill{display:inline-flex;align-items:center;border-radius:999px;background:var(--ok-t);color:var(--ok);padding:3px 11px;font-size:12px;font-weight:600}
+.pill.busy{background:var(--out-t);color:var(--out)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-top:16px;padding:18px}
+.panel h2{font-size:17px;font-weight:600;margin:0 0 6px}
+.scroll{max-height:300px;overflow:auto;margin-top:12px;scrollbar-width:thin}
+.history{border-collapse:collapse;width:100%;min-width:440px}
+.history th{text-align:left;position:sticky;top:0;background:var(--soft);color:var(--muted);font-size:13px;font-weight:600;padding:9px 10px}
+.history td{padding:11px 10px;border-bottom:1px solid var(--line)}
+.history tr:last-child td{border-bottom:0}
+.error{color:#d43c3c}
+.foot{text-align:center;color:var(--muted);font-size:12px;padding:20px 0 0}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding:16px 12px 24px}}
+@media(max-width:400px){.grid{grid-template-columns:1fr}}
 </style></head><body><main class="wrap"><div class="shell"><header class="head"><div class="headtitle"><span class="emblem">🔑</span><div><div class="title">สถานะตู้กุญแจ</div><div class="muted">Smart Fingerprint Key Cabinet</div></div></div><button class="theme" id="theme" type="button">🌙 มืด</button></header><div id="summary" class="summary">กำลังโหลดข้อมูล...</div><div id="keys" class="grid"></div><section class="panel"><h2>ประวัติการยืม-คืนล่าสุด</h2><div class="small">เลื่อนขึ้น-ลงเพื่อดูรายการเพิ่มเติม</div><div id="history" class="scroll"></div></section><div class="foot" id="updated">อัปเดตข้อมูลอัตโนมัติทุก 5 วินาที</div></div></main>
 <script>
 const root=document.documentElement,button=document.getElementById('theme');
