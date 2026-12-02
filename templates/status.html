@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>สถานะตู้กุญแจ | Smart Fingerprint Key Cabinet</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#eceff2;--panel:#fff;--ink:#17212b;--muted:#667383;--line:#dde3e9;--soft:#f4f6f8;--brand-t:#dff1f2;--ok:#157a55;--ok-t:#e0f3ea;--out:#a84b08;--out-t:#fdebd6}
-html[data-theme=dark]{--bg:#0e151c;--panel:#17212b;--ink:#e8eef4;--muted:#93a2b2;--line:#26333f;--soft:#1c2834;--brand-t:#12383c;--ok:#4ac596;--ok-t:#123428;--out:#f0a05a;--out-t:#3b2812}
+<script>try{var t=localStorage.getItem('skb-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='light'}</script><style>
+:root{color-scheme:light;--bg:#eceff2;--panel:#fff;--ink:#17212b;--muted:#667383;--line:#dde3e9;--soft:#f4f6f8;--brand-t:#dff1f2;--ok:#157a55;--ok-t:#e0f3ea;--out:#a84b08;--out-t:#fdebd6}
+html[data-theme=dark]{color-scheme:dark;--bg:#0e151c;--panel:#17212b;--ink:#e8eef4;--muted:#93a2b2;--line:#26333f;--soft:#1c2834;--brand-t:#12383c;--ok:#4ac596;--ok-t:#123428;--out:#f0a05a;--out-t:#3b2812}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 'IBM Plex Sans Thai','Noto Sans Thai',Tahoma,sans-serif}
 :focus-visible{outline:3px solid var(--ok);outline-offset:2px}
@@ -31,19 +31,19 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 'IBM Plex San
 .history td{padding:11px 10px;border-bottom:1px solid var(--line)}
 .history tr:last-child td{border-bottom:0}
 .error{color:#d43c3c}
-.foot{text-align:center;color:var(--muted);font-size:12px;padding:20px 0 0}
+.borrower{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:13px;line-height:1.7}.borrower a{color:inherit;text-decoration:none}.foot{text-align:center;color:var(--muted);font-size:12px;padding:20px 0 0}
 @media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding:16px 12px 24px}}
 @media(max-width:400px){.grid{grid-template-columns:1fr}}
 </style></head><body><main class="wrap"><div class="shell"><header class="head"><div class="headtitle"><span class="emblem">🔑</span><div><div class="title">สถานะตู้กุญแจ</div><div class="muted">Smart Fingerprint Key Cabinet</div></div></div><button class="theme" id="theme" type="button">🌙 มืด</button></header><div id="summary" class="summary">กำลังโหลดข้อมูล...</div><div id="keys" class="grid"></div><section class="panel"><h2>ประวัติการยืม-คืนล่าสุด</h2><div class="small">เลื่อนขึ้น-ลงเพื่อดูรายการเพิ่มเติม</div><div id="history" class="scroll"></div></section><div class="foot" id="updated">อัปเดตข้อมูลอัตโนมัติทุก 5 วินาที</div></div></main>
 <script>
 const root=document.documentElement,button=document.getElementById('theme');
 function applyTheme(t){root.dataset.theme=t;button.textContent=t==='dark'?'☀️ สว่าง':'🌙 มืด';try{localStorage.setItem('skb-theme',t)}catch(e){}}
-let saved='light';try{saved=localStorage.getItem('skb-theme')||'light'}catch(e){}applyTheme(saved);
+let saved=root.dataset.theme||'light';root.dataset.theme=saved;button.textContent=saved==='dark'?'☀️ สว่าง':'🌙 มืด';
 button.onclick=()=>applyTheme(root.dataset.theme==='dark'?'light':'dark');
 function el(tag,cls,content){const n=document.createElement(tag);if(cls)n.className=cls;if(content!==undefined)n.textContent=String(content);return n}
 function fmt(s){if(!s)return '-';const d=new Date(s);return Number.isNaN(d.getTime())?String(s):d.toLocaleString('th-TH',{timeZone:'Asia/Bangkok',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}
 async function load(){try{const res=await fetch('/api/public/status',{cache:'no-store'});if(!res.ok)throw Error('HTTP '+res.status);const data=await res.json();const keys=data.keys||[];const free=keys.filter(k=>k.status==='available').length;document.getElementById('summary').textContent=`ทั้งหมด ${keys.length} ช่อง · ว่าง ${free} ช่อง · ถูกยืม ${keys.length-free} ช่อง`;
-const grid=document.getElementById('keys');grid.replaceChildren(...keys.map(k=>{const card=el('article','key');card.append(el('div','small','ช่อง '+k.key_id),el('div','keyname','🔑 '+k.key_name),el('span','pill'+(k.status==='available'?'':' busy'),k.status==='available'?'● ว่าง':'● ถูกยืม'));return card}));
+const grid=document.getElementById('keys');grid.replaceChildren(...keys.map(k=>{const card=el('article','key');card.append(el('div','small','ช่อง '+k.key_id),el('div','keyname','🔑 '+k.key_name),el('span','pill'+(k.status==='available'?'':' busy'),k.status==='available'?'● ว่าง':'● ถูกยืม'));if(k.borrower_name||k.borrower_phone){const b=el('div','borrower');if(k.borrower_name)b.append(el('div','','👤 '+k.borrower_name));if(k.borrower_phone){const d=el('div','','📞 ');if(/^\d{10}$/.test(k.borrower_phone)){const a=el('a','',k.borrower_phone);a.href='tel:'+k.borrower_phone;d.append(a)}else d.append(document.createTextNode(k.borrower_phone));b.append(d)}card.append(b)}return card}));
 const wrap=document.getElementById('history'),pos=wrap.scrollTop;const rows=data.history||[];if(rows.length){const table=el('table','history'),thead=el('thead'),tr=el('tr');['เวลา','กุญแจ','รายการ'].forEach(x=>tr.append(el('th','',x)));thead.append(tr);const tbody=el('tbody');rows.forEach(h=>{const r=el('tr');r.append(el('td','',fmt(h.created_at)),el('td','',h.key_name),el('td','',h.action==='return'?'✓ คืนแล้ว':'🔑 ยืม'));tbody.append(r)});table.append(thead,tbody);wrap.replaceChildren(table)}else wrap.replaceChildren(el('p','small','ยังไม่มีประวัติการยืม-คืน'));wrap.scrollTop=pos;
 document.getElementById('updated').textContent='อัปเดตล่าสุด '+new Date().toLocaleTimeString('th-TH')+' · รีเฟรชทุก 5 วินาที';}catch(err){document.getElementById('summary').textContent='ไม่สามารถเชื่อมต่อข้อมูลสถานะได้';document.getElementById('updated').textContent='โปรดลองใหม่อีกครั้ง';}}
 load();setInterval(load,5000);
