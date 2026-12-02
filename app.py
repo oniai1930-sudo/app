@@ -264,13 +264,33 @@ def public_status_page():
 def public_status_data():
     with connect_db() as db:
         state = control_state(db)
-        rows = db.execute("SELECT key_id,key_name,status FROM keys ORDER BY key_id").fetchall()
+        rows = db.execute("""SELECT k.key_id,k.key_name,k.status,
+            u.full_name AS borrower_name, u.phone AS borrower_phone
+            FROM keys k LEFT JOIN users u ON u.id=k.borrower_id ORDER BY k.key_id""").fetchall()
         history_rows = db.execute("""SELECT t.created_at, k.key_name, t.action
             FROM transactions t JOIN keys k ON k.key_id=t.key_id
             ORDER BY t.id DESC LIMIT 50""").fetchall()
-    return jsonify(control={k:state[k] for k in ("label", "service_hours")},
-                   keys=[dict(r) for r in rows],
+    # Borrower details are personal data. A logged-in admin always sees them; everyone else
+    # only as far as PUBLIC_BORROWER_INFO allows: "off" (default), "name" or "full" (name + phone).
+    mode = os.environ.get("PUBLIC_BORROWER_INFO", "off").strip().lower()
+    is_admin = bool(session.get("admin"))
+    show_name = is_admin or mode in ("name", "full")
+    show_phone = is_admin or mode == "full"
+    keys = []
+    for r in rows:
+        item = {"key_id": r["key_id"], "key_name": r["key_name"], "status": r["status"]}
+        if r["status"] == "borrowed":
+            if show_name:
+                item["borrower_name"] = r["borrower_name"]
+            if show_phone:
+                item["borrower_phone"] = r["borrower_phone"]
+        keys.append(item)
+    resp = jsonify(control={k:state[k] for k in ("label", "service_hours")},
+                   keys=keys,
                    history=[dict(r) for r in history_rows])
+    resp.headers["Cache-Control"] = "no-store"  # the answer depends on who is asking
+    resp.headers["Vary"] = "Cookie"
+    return resp
 
 @app.post("/web/login")
 def web_login():
